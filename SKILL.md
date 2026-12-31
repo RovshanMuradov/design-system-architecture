@@ -22,7 +22,7 @@ Adapt paths to the project's frontend root (e.g., `src/` or `frontend/src/`):
 
 ```text
 DESIGN.md                          # Rules, token-by-role map, component inventory
-AGENTS.md                          # Short note: read DESIGN.md on every UI change
+AGENTS.md                          # If it exists: note to read DESIGN.md on UI changes
 public/theme-init.js               # Pre-bundle synchronous theme boot (zero FOUC)
 src/
 ├── main.tsx                       # `import './index.css'` MUST be line 1
@@ -111,7 +111,7 @@ src/
   2. **Tokens by role** (concise bullet list mapping UI intent → exact class or CSS variable).
   3. **Components** (what each primitive in `src/components/ui/` is for, and _Not for_).
   4. **Adding a theme** (copy closest `<id>.css`, import in `themes/index.css`, register in `context/themes.ts`).
-- Add one line to `AGENTS.md` (create if absent): `Read and follow DESIGN.md on every UI change; update it when adding a new token role or UI primitive.`
+- If `AGENTS.md` already exists, add one line: `Read and follow DESIGN.md on every UI change; update it when adding a new token role or UI primitive.` Do not create `AGENTS.md` if the repository does not have one.
 
 ## Execution Steps
 
@@ -134,11 +134,28 @@ src/
    - Replace all literal colors (`#...`, `rgb(...)`, `bg-gray-500`, `text-white`), `dark:*` classes, raw shadows (`shadow-lg`), arbitrary radii (`rounded-2xl`), `transition-all`, `ease-in`, and raw `cubic-bezier(...)` with role tokens or shared utility classes.
    - Promote any repeated custom visual value to a role-named token in `tokens.css` instead of duplicating it.
 
-5. **Document & optionally guard**:
-   - Write `DESIGN.md` tailored to the project's actual tokens and primitives, and reference it in `AGENTS.md`.
+5. **Clean up & simplify (fresh pass)**:
+   - Inspect the frontend fresh—not just your last diff—so two styling systems never coexist.
+   - Delete legacy theme hooks/providers, unused stylesheets (`App.css`, old `variables.css`/`dark.css`), dead CSS rules/keyframes, obsolete Tailwind theme overrides, and single-use wrapper components superseded by `components/ui/`.
+   - Remove unused tokens from `tokens.css` that no component or theme references.
+   - Preserve real capabilities and product features—never remove user-facing behavior as "cleanup".
+
+6. **Document & optionally guard**:
+   - Write `DESIGN.md` tailored to the project's actual tokens and primitives, and reference it in `AGENTS.md` if it exists.
    - **Linters are opt-in**: Do NOT add heavy ESLint/Oxlint AST plugins, import-boundary linters, or contrast math parsers unless requested. If the user wants lightweight guardrails, offer a single zero-dependency ~50-line Node script (`scripts/design_lint.mjs`) that flags raw hex/rgb/oklch, `dark:`, `cubic-bezier(`, `ease-in`, `scale(0)`, and `transition-all` outside `src/styles/themes/`.
 
-6. **Verify**:
+7. **Verify**:
    - Run the project's typecheck and production build (`npm run build` / `tsc --noEmit`).
    - Grep `src/` (excluding `src/styles/themes/` and `src/context/themes.ts`) to confirm zero leftover `dark:`, raw hex/rgb/oklch colors, `cubic-bezier(`, `ease-in`, `scale(0)`, or `transition-all`.
    - Verify theme switching (light ↔ dark / named themes) and reload persistence produce no flash and no broken contrast on page, cards, or popovers.
+
+## Completion Checklist
+
+End your final reply with this short checklist (check only what is actually done and verified; briefly list removed legacy files/wrappers and anything you could not verify):
+
+- [ ] Theme & token layers wired (`base.css`, `tokens.css`, themes, `themes/index.css`, `theme-init.js`, `index.css` first in `main.tsx`)
+- [ ] UI primitives in `src/components/ui/` created and styled via `data-slot` tokens
+- [ ] Existing screens migrated (zero leftover `dark:`, raw colors, `cubic-bezier(`, `ease-in`, `scale(0)`, `transition-all`)
+- [ ] Legacy styling cleaned up (old theme code, unused CSS files, duplicate wrappers, dead tokens removed)
+- [ ] `DESIGN.md` written (and `AGENTS.md` updated if it exists)
+- [ ] Build & typecheck pass

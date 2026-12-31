@@ -16,7 +16,7 @@ and a `DESIGN.md` source of truth—without forcing heavy linters.
   values out of components.
 - **Zero-FOUC theme boot** (`public/theme-init.js`) + View Transition
   crossfade in `ThemeProvider`.
-- **`DESIGN.md` + `AGENTS.md`** as the living rulebook (linters stay opt-in).
+- **`DESIGN.md`** as the living rulebook (plus `AGENTS.md` if it exists; linters stay opt-in).
 
 ## Install
 
@@ -40,7 +40,8 @@ For a single project, clone into `<project>/.agents/skills/design-system-archite
 Ask your agent to refactor your project's frontend using the
 `design-system-architecture` skill. It will audit the current UI, set up the
 theme/token/primitive layers tailored to what the project actually uses, migrate
-existing components, and write a tailored `DESIGN.md`.
+existing components, clean up superseded legacy styling, write `DESIGN.md`, and
+report a short completion checklist.
 
 ## Files
 
