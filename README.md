@@ -45,3 +45,4 @@ existing components, and write a tailored `DESIGN.md`.
 ## Files
 
 - [SKILL.md](SKILL.md): architecture invariants, target structure, and step-by-step refactor workflow.
+- [references/templates.md](references/templates.md): reference CSS/TS templates matching exact token naming, fallback chains, theme blocks, and `data-slot` primitives.

@@ -14,6 +14,8 @@ Reorganize the frontend so **every visual value** (colors, radii, shadows, typog
 
 Keep it lean: apply the full token/theme/primitive/motion core, and **skip heavy linters** unless the user explicitly asks for them.
 
+Read [references/templates.md](./references/templates.md) before writing CSS or primitives so token naming, fallback chains, theme blocks, and `data-slot` styles match the exact convention.
+
 ## Target File Structure
 
 Adapt paths to the project's frontend root (e.g., `src/` or `frontend/src/`):
@@ -56,14 +58,14 @@ src/
 - **`tokens.css`**: Defines **every** role token and its default light/dark values on `:root, [data-palette]` and `:where(html).dark, :where(.dark) [data-palette]`:
   - **Surfaces & feedback**: `--hover-fill`, `--well-fill`, `--overlay-bg`, `--warning`, `--warning-foreground`, `--control-lift`, `--float-shadow`, `--toast-shadow`, `--dialog-shadow`, `--focus-width`, `--focus-color`, `--focus-offset`.
   - **3-knob radius hierarchy**: `--radius` (controls), `--card-radius` (cards/dialogs/panels, mapped to `--radius-xl`), `--pill-radius` (pills/badges, mapped to `--radius-pill`), plus `--radius-full: 9999px` (circles/dots/spinners only) and `--inner-radius: min(var(--radius), var(--card-radius))`. Every component radius default must derive from one of these knobs (e.g. `min(4px, var(--inner-radius))`, `calc(var(--radius) - 2px)`, `var(--pill-radius)`), never a bare `px`/`rem`, so square themes (`--radius: 0rem`) stay square. Zero-radius overrides must keep units (`0rem`) for `calc()`/`min()`.
-  - **Controls**: `--button-*` (`radius`, `weight`, `tracking`, `case`, `opacity-disabled`, plus `primary`/`outline`/`ghost`/`danger` `bg`/`fg`/`border`/`shadow` for rest, `hover`, `active`, `focus`), `--input-*` (`radius`, `bg`, `fg`, `border`, `shadow`, `placeholder-fg`, `border-focus`, `shadow-focus`, `border-invalid`), `--checkbox-*`, `--switch-*`, `--menu-*` (`bg`, `border`, `radius`, `item-radius: calc(var(--menu-radius) - 4px)`, `shadow`, `item-bg-hover`).
+  - **Controls**: Follow `--<component>-<variant>-<property>-<state>` naming and chain state fallbacks (`-active` → `-hover` → rest), using `color-mix(in oklab, ...)` for derived hover/tint states: `--button-*` (`radius`, `weight`, `tracking`, `case`, `opacity-disabled`, plus `primary`/`outline`/`ghost`/`danger` `bg`/`fg`/`border`/`shadow` for rest, `hover`, `active`, `focus`), `--input-*` (`radius`, `bg`, `fg`, `border`, `shadow`, `placeholder-fg`, `border-focus`, `shadow-focus`, `border-invalid`), `--checkbox-*`, `--switch-*`, `--menu-*` (`bg`, `border`, `radius`, `item-radius: calc(var(--menu-radius) - 4px)`, `shadow`, `item-bg-hover`).
   - **Motion**:
     - Easing: `--ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1)` (default), `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)` (sheets/drawers/panels).
     - Durations & transforms: `--hover-fade: 120ms`, `--hover-glide: 150ms`, `--press: 160ms`, `--press-transform: scale(0.97)`, `--surface-in-scale: 0.98`, `--surface-in-duration: 180ms`, `--surface-in-ease: var(--ease-out-strong)`, `--surface-out-duration: calc(var(--surface-in-duration) * 2 / 3)`, `--swap: 180ms var(--ease-out-strong)`, `--swap-blur: 3px`, `--enter: 200ms var(--ease-out-strong)`, `--enter-rise: 4px`, `--enter-blur: 2px`, `--disclosure: 240ms var(--ease-out-strong)`, `--wait-loop: 1.4s`.
   - **Popover palette twins (on `:root` only)**: `--popover-muted-foreground`, `--popover-muted`, `--popover-primary`, `--popover-primary-foreground`, `--popover-border`, `--popover-input`, `--popover-destructive`, `--popover-hover-fill` defaulting to their page tokens.
 - **`<theme-id>.css`**:
-  - **Block 1 — `[data-theme='<id>']`**: Top-level token overrides ONLY. Never use `:root[data-theme='<id>']` here (that would freeze page values inside inverted popovers).
-  - **Block 2 (optional) — `:root[data-theme='<id>']`**: Rare decorations unique to this single theme. The moment a second theme wants the same styling hook, promote it to a token in `tokens.css`.
+  - **Block 1 — `[data-theme='<id>']`**: Top-level token overrides ONLY. Prefix theme-local raw palette helpers with `--t-*` (e.g. `--t-line`, `--t-bg-hard`) so theme files stay DRY without expanding the global contract. Never use `:root[data-theme='<id>']` here (that would freeze page values inside inverted popovers).
+  - **Block 2 (optional) — `:root[data-theme='<id>']`**: Rare decorations unique to this single theme (using CSS nesting `& ...`). The moment a second theme wants the same styling hook, promote it to a token in `tokens.css`.
 - **`themes/index.css`**:
   1. `@import './base.css';`
   2. `@import './tokens.css';`
