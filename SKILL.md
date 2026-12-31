@@ -105,13 +105,13 @@ src/
   - Add synchronous `<script src="/theme-init.js"></script>` in `index.html` `<head>` that reads `localStorage` + `matchMedia('(prefers-color-scheme: dark)')` and stamps `.dark` + `data-theme` on `<html>` before first paint.
   - In `ThemeProvider`, wrap interactive theme switches in `document.startViewTransition()` (skipping on initial hydration when `<html>` already matches) and set `data-theme-switching` on `:root` (`transition: none !important`) during the 200ms root crossfade so elements don't ease colors individually underneath.
 
-### 5. `DESIGN.md` & `AGENTS.md`
+### 5. `DESIGN.md`
 - Create a concise `DESIGN.md` at the frontend root covering:
   1. **Rules** (no literal colors/shadows/curves outside `styles/themes/`, token-first rule, primitive-first rule, no `dark:` in components, reduced motion, no `ease-in`/`scale(0)`/`transition: all`, spacing/hierarchy basics).
   2. **Tokens by role** (concise bullet list mapping UI intent → exact class or CSS variable).
   3. **Components** (what each primitive in `src/components/ui/` is for, and _Not for_).
   4. **Adding a theme** (copy closest `<id>.css`, import in `themes/index.css`, register in `context/themes.ts`).
-- If `AGENTS.md` already exists, add one line: `Read and follow DESIGN.md on every UI change; update it when adding a new token role or UI primitive.` Do not create `AGENTS.md` if the repository does not have one.
+- If `AGENTS.md` exists, add: `Read and follow DESIGN.md on every UI change; update it when adding a new token role or UI primitive.`
 
 ## Execution Steps
 
@@ -137,8 +137,8 @@ src/
 5. **Clean up & simplify (fresh pass)**:
    - Inspect the frontend fresh—not just your last diff—so two styling systems never coexist.
    - Delete legacy theme hooks/providers, unused stylesheets (`App.css`, old `variables.css`/`dark.css`), dead CSS rules/keyframes, obsolete Tailwind theme overrides, and single-use wrapper components superseded by `components/ui/`.
-   - Remove unused tokens from `tokens.css` that no component or theme references.
-   - Preserve real capabilities and product features—never remove user-facing behavior as "cleanup".
+   - Remove unused tokens from `tokens.css`.
+   - Preserve real capabilities and user-facing features.
 
 6. **Document & optionally guard**:
    - Write `DESIGN.md` tailored to the project's actual tokens and primitives, and reference it in `AGENTS.md` if it exists.
